@@ -1,0 +1,308 @@
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0
+}
+
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:#f0f2f5;
+  color:#1c1e21;
+  min-height:100vh
+}
+
+/* Navbar */
+nav{
+  background:#ffffff;
+  border-bottom:1px solid #ddd;
+  padding:0 24px;
+  display:flex;
+  align-items:center;
+  height:60px;
+  position:sticky;
+  top:0
+}
+
+.brand{
+  color:#1877f2;
+  font-weight:700;
+  font-size:1.1rem;
+  margin-right:30px
+}
+
+.tab{
+  padding:18px 16px;
+  cursor:pointer;
+  font-size:0.92rem;
+  color:#65676b;
+  border-bottom:3px solid transparent;
+  transition:.2s
+}
+
+.tab:hover{
+  color:#1877f2
+}
+
+.tab.on{
+  color:#1877f2;
+  border-bottom-color:#1877f2;
+  font-weight:600
+}
+
+/* Layout */
+main{
+  max-width:850px;
+  margin:30px auto;
+  padding:0 16px
+}
+
+.panel{
+  display:none
+}
+
+.panel.on{
+  display:block
+}
+
+/* Cards */
+.card{
+  background:#fff;
+  border-radius:12px;
+  padding:22px;
+  margin-bottom:16px;
+  box-shadow:0 1px 3px rgba(0,0,0,.08)
+}
+
+.card-title{
+  font-size:0.85rem;
+  color:#1877f2;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  font-weight:700;
+  margin-bottom:18px
+}
+
+/* Identity bar */
+.ibar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:#fff;
+  padding:14px 18px;
+  border-radius:12px;
+  margin-bottom:18px;
+  box-shadow:0 1px 3px rgba(0,0,0,.08)
+}
+
+.dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#31a24c
+}
+
+label{
+  display:block;
+  font-size:0.82rem;
+  color:#65676b;
+  margin-bottom:6px;
+  margin-top:14px
+}
+
+label:first-of-type{
+  margin-top:0
+}
+
+/* Inputs */
+select,
+textarea{
+  width:100%;
+  border:1px solid #ccd0d5;
+  border-radius:8px;
+  padding:10px 12px;
+  font-size:0.92rem;
+  background:#fff;
+  color:#1c1e21;
+  outline:none;
+  transition:.2s;
+  font-family:inherit
+}
+
+select:focus,
+textarea:focus{
+  border-color:#1877f2;
+  box-shadow:0 0 0 2px rgba(24,119,242,.15)
+}
+
+textarea{
+  resize:vertical;
+  line-height:1.5
+}
+
+/* Buttons */
+.btn{
+  width:100%;
+  margin-top:16px;
+  padding:11px;
+  border:none;
+  border-radius:8px;
+  background:#1877f2;
+  color:white;
+  font-size:0.92rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:.2s
+}
+
+.btn:hover{
+  background:#166fe5
+}
+
+.btn-sm{
+  width:auto;
+  padding:7px 16px;
+  font-size:0.82rem;
+  margin-top:0
+}
+
+/* Alerts */
+.ok{
+  background:#e7f3ff;
+  border:1px solid #1877f2;
+  color:#1877f2;
+  border-radius:8px;
+  padding:10px 14px;
+  margin-top:12px;
+  display:none
+}
+
+.err{
+  background:#ffebe9;
+  border:1px solid #d93025;
+  color:#d93025;
+  border-radius:8px;
+  padding:10px 14px;
+  margin-top:12px;
+  display:none
+}
+
+.show{
+  display:block
+}
+
+/* Crypto boxes */
+.crypto-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:16px;
+  display:none
+}
+
+.cbox{
+  background:#f7f8fa;
+  border-radius:10px;
+  padding:14px;
+  border:1px solid #ddd
+}
+
+.aes-box{
+  border-left:4px solid #31a24c
+}
+
+.rsa-box{
+  border-left:4px solid #1877f2
+}
+
+.clabel{
+  font-size:0.72rem;
+  font-weight:700;
+  margin-bottom:8px;
+  text-transform:uppercase
+}
+
+.cval{
+  font-family:'Courier New',monospace;
+  font-size:0.72rem;
+  color:#444;
+  word-break:break-all;
+  line-height:1.5
+}
+
+.cnote{
+  font-size:0.74rem;
+  color:#65676b;
+  margin-top:8px
+}
+
+/* Messages */
+.msg{
+  background:#fff;
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:12px;
+  box-shadow:0 1px 3px rgba(0,0,0,.08)
+}
+
+.msg-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px
+}
+
+.msg-from b{
+  color:#1877f2
+}
+
+.msg-time{
+  font-size:0.75rem;
+  color:#65676b
+}
+
+.msg-enc{
+  background:#f0f2f5;
+  border-radius:6px;
+  padding:10px;
+  font-family:'Courier New',monospace;
+  font-size:0.72rem;
+  word-break:break-all;
+  margin-bottom:10px;
+  color:#444
+}
+
+.msg-dec{
+  background:#e8f5e9;
+  border:1px solid #31a24c;
+  color:#1e4620;
+  padding:10px;
+  border-radius:6px;
+  margin-top:10px;
+  display:none
+}
+
+.badge{
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:4px;
+  font-size:0.7rem;
+  font-weight:600;
+  margin-left:6px
+}
+
+.b-enc{
+  background:#e4e6eb;
+  color:#444
+}
+
+.b-dec{
+  background:#d1f7d6;
+  color:#1e4620
+}
+
+.empty{
+  text-align:center;
+  color:#65676b;
+  padding:40px;
+  font-size:0.9rem
+}

@@ -1,0 +1,6 @@
+server/keys/
+__pycache__/
+*.pyc
+venv/
+.env
+server/messages.json

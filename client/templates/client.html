@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Messagerie RSA+AES</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">  </head>
+<body>
+
+<nav>
+  <div class="brand">Messagerie RSA+AES</div>
+  <div class="tab on" onclick="showTab('send',this)">Envoyer</div>
+  <div class="tab" onclick="showTab('inbox',this)">Reception</div>
+</nav>
+<main>
+
+  <!-- Identite -->
+  <div class="ibar">
+    <div class="dot"></div>
+    <label>Je suis :</label>
+    <select id="me" onchange="onMe()">
+      <option value="">-- Choisir mon identite --</option>
+      {% for c in clients %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+
+  <!-- ═══ ENVOYER ════════════════════════════════════ -->
+  <div class="panel on" id="p-send">
+    <div class="card">
+      <div class="card-title">Envoyer un message — AES-256 + RSA-2048</div>
+
+      <label>Destinataire</label>
+      <select id="s-to">
+        <option value="">-- Choisir --</option>
+        {% for c in clients %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+
+      <label>Message</label>
+      <textarea id="s-msg" rows="4" placeholder="Ecris ton message ici..."></textarea>
+
+      <button class="btn btn-green" onclick="sendMsg()">Chiffrer (AES+RSA) et envoyer</button>
+      <div class="ok"  id="s-ok"></div>
+      <div class="err" id="s-err"></div>
+
+      <!-- Apercu des 2 chiffrements -->
+      <div class="crypto-grid" id="s-grid">
+        <div class="cbox aes-box">
+          <div class="clabel">AES-256-CBC — Message chiffre</div>
+          <div class="cval" id="s-aes"></div>
+          <div class="cnote">Le message est illisible sans la cle AES</div>
+        </div>
+        <div class="cbox rsa-box">
+          <div class="clabel">RSA-2048 — Cle AES chiffree</div>
+          <div class="cval" id="s-rsa"></div>
+          <div class="cnote">La cle AES est protegee par RSA</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RECEPTION ══════════════════════════════════ -->
+  <div class="panel" id="p-inbox">
+    <div class="card">
+      <div class="card-title">Mes messages recus</div>
+      <button class="btn btn-green" onclick="loadInbox()" style="margin-top:0">Charger mes messages</button>
+      <div class="err" id="i-err"></div>
+    </div>
+    <div id="i-list"></div>
+  </div>
+
+</main>
+
+<script>
+function showTab(n, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('p-' + n).classList.add('on');
+  el.classList.add('on');
+}
+
+function onMe() {
+  const me = document.getElementById('me').value;
+  Array.from(document.getElementById('s-to').options).forEach(o => {
+    o.disabled = (o.value === me);
+    if (o.value === me && document.getElementById('s-to').value === me)
+      document.getElementById('s-to').value = '';
+  });
+}
+
+function show_(id, html) { const e = document.getElementById(id); e.innerHTML = html; e.classList.add('show'); }
+function hide(id)        { document.getElementById(id).classList.remove('show'); }
+
+async function sendMsg() {
+  const me  = document.getElementById('me').value;
+  const to  = document.getElementById('s-to').value;
+  const msg = document.getElementById('s-msg').value.trim();
+  hide('s-ok'); hide('s-err');
+
+  if (!me)  { show_('s-err', 'Choisis ton identite en haut.'); return; }
+  if (!to)  { show_('s-err', 'Choisis un destinataire.'); return; }
+  if (!msg) { show_('s-err', 'Ecris un message.'); return; }
+
+  const res  = await fetch('/api/send', {
+    method : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body   : JSON.stringify({ from: me, to, message: msg })
+  });
+  const data = await res.json();
+
+  if (res.ok) {
+    show_('s-ok', `Message envoye a <b>${to}</b> — ${data.timestamp}`);
+    document.getElementById('s-aes').textContent = data.aes_preview;
+    document.getElementById('s-rsa').textContent = data.rsa_preview;
+    document.getElementById('s-grid').style.display = 'grid';
+    document.getElementById('s-msg').value = '';
+  } else {
+    show_('s-err', data.error);
+  }
+}
+
+async function loadInbox() {
+  const me  = document.getElementById('me').value;
+  const box = document.getElementById('i-list');
+  hide('i-err');
+
+  if (!me) { show_('i-err', 'Choisis ton identite en haut.'); return; }
+
+  const res  = await fetch(`/api/inbox/${me}`);
+  const msgs = await res.json();
+
+  if (!Array.isArray(msgs) || !msgs.length) {
+    box.innerHTML = `<div class="empty">Aucun message pour ${me}.</div>`;
+    return;
+  }
+
+  box.innerHTML = msgs.map((m, i) => `
+    <div class="msg">
+      <div class="msg-head">
+        <div class="msg-from">De : <b>${m.from}</b>
+          <span class="badge b-enc" id="badge-${i}">AES+RSA chiffre</span>
+        </div>
+        <div class="msg-time">${m.timestamp}</div>
+      </div>
+      <div class="msg-enc">${m.message.substring(0, 80)}...</div>
+      <button class="btn btn-green btn-sm" onclick="decrypt('${m.message}', ${i})">
+        Dechiffrer
+      </button>
+      <div class="msg-dec" id="dec-${i}"></div>
+    </div>
+  `).join('');
+}
+
+async function decrypt(encMsg, i) {
+  const me  = document.getElementById('me').value;
+  const res = await fetch('/api/decrypt', {
+    method : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body   : JSON.stringify({ message: encMsg, recipient: me })
+  });
+  const data = await res.json();
+  const box  = document.getElementById(`dec-${i}`);
+
+  if (res.ok) {
+    box.textContent   = data.decrypted;
+    box.style.display = 'block';
+    const b = document.getElementById(`badge-${i}`);
+    b.className   = 'badge b-dec';
+    b.textContent = 'dechiffre';
+  } else {
+    box.style.cssText = 'display:block;background:#2a0f0f;border:1px solid #da3633;color:#f85149;padding:10px;border-radius:4px;margin-top:8px';
+    box.textContent   = data.error;
+  }
+}
+</script>
+</body>
+</html>

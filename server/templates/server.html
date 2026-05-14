@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Serveur RSA+AES</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">  </head>
+
+</head>
+<body>
+<nav>
+  <div class="brand">Serveur RSA+AES <small>Intermediaire de messagerie</small></div>
+</nav>
+<main>
+  <div class="card">
+    <h2>Clients enregistres</h2>
+    <div class="grid">
+      {% for c in clients %}
+      <div class="client">
+        <div class="av">{{ c[0] }}</div>
+        <div class="cn">{{ c }}</div>
+        <div class="ci">RSA-2048 generee</div>
+        <div class="cm">{{ stats[c] }} message(s)</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+</body>
+</html>
